@@ -1,22 +1,3 @@
-/* =============================================================================
-   SALES CASE STUDY — PRICING, PROFITABILITY & PRICE ELASTICITY OF DEMAND
-   =============================================================================
-   Dataset : Daily aggregated Sales, Cost of Sales, and Quantity Sold for a
-             single product at a single retail store (1,053 days,
-             2013-12-30 to 2016-11-16).
-
-   Objective:
-     1. Derive daily sales price per unit and average unit sales price
-     2. Derive daily % gross profit and % gross profit per unit
-     3. Identify 3 promotional periods and calculate Price Elasticity of
-        Demand (PED) for each
-     4. Assess whether the product performs better or worse when sold at a
-        promotional price
-
-   Platform  : Databricks SQL
-   Source    : sales_casestudy.sales_data.sales_case_study_2021
-   Output    : sales_casestudy.sales_data.sales_case_study_clean
-   ============================================================================= */
 
 
 /* -----------------------------------------------------------------------
@@ -60,11 +41,6 @@ WHERE `Sales` <= 0
    price_per_unit, gross_profit_pct, gross_profit_pct_per_unit, date
    helper columns, and a first-pass promo-candidate flag based on a
    14-day trailing rolling average (price down >5% & quantity up >10%).
-
-   Note: gross_profit_pct and gross_profit_pct_per_unit are mathematically
-   identical for this single-product daily dataset (quantity cancels out
-   of both numerator and denominator) — both are retained to match the
-   case study's stated deliverables.
    ----------------------------------------------------------------------- */
 
 CREATE OR REPLACE TABLE sales_casestudy.sales_data.sales_case_study_clean AS
@@ -158,12 +134,6 @@ ORDER BY period_length_days DESC, avg_qty_spike_pct DESC;
    SECTION 4 — PRICE ELASTICITY OF DEMAND FOR THE 3 CHOSEN PERIODS
    Baseline = average price/quantity in the 14 days immediately before
    each promo period starts. PED = %change in quantity / %change in price.
-
-   Chosen periods (selected for the strongest combined price-drop +
-   quantity-spike signal, sustained over 8+ days):
-     Period 1 : 2016-05-24 to 2016-06-03 (11 days)
-     Period 2 : 2015-09-23 to 2015-10-02 (10 days)
-     Period 3 : 2016-08-10 to 2016-08-17 (8 days)
    ----------------------------------------------------------------------- */
 
 WITH tagged AS (
